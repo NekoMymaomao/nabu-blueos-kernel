@@ -143,6 +143,7 @@ make "${MAKE_ARGS[@]}" $DEFCONFIGS
 CFG="$ROOT/scripts/config --file $OUT/.config"
 if [ "$KSU" = "true" ]; then
 	$CFG -e KSU -e KPM -e KSU_FEATURE_ADBROOT
+	$CFG -e DRM_MSM_KCAL_CTRL
 	if [ "$SUSFS" = "true" ]; then
 		$CFG -e KSU_SUSFS -e KSU_SUSFS_PRIORITY_UID_FILTER
 	else
