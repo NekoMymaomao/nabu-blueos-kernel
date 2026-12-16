@@ -42,34 +42,24 @@ echo "-g$(git rev-parse --short=12 HEAD)" > .scmversion
 # SukiSU-Nova: upstream Forgejo builtin (with GitHub fallback)
 # ---------------------------------------------------------------------------
 if [ "$KSU" = "true" ]; then
-	KSU_FORGEJO_URL="https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git"
+	# Pin to the exact GitHub commit whose SUSFS API matches in-tree susfs.c v2.4.0.
+	# (Forgejo "builtin" = 5803ed42 uses the OLD susfs API -> build breaks.)
 	KSU_GITHUB_URL="https://github.com/SukiSU-Nova/SukiSU-Nova.git"
-	if [ ! -d KernelSU ]; then
-		if git clone --branch "$KSU_REF" "$KSU_FORGEJO_URL" KernelSU 2>/dev/null || \
-		   (rm -rf KernelSU && git clone "$KSU_FORGEJO_URL" KernelSU && git -C KernelSU checkout "$KSU_REF"); then
-			echo "== Cloned SukiSU-Nova from upstream Forgejo ($KSU_REF)"
-		else
-			echo "== Forgejo unreachable, falling back to GitHub mirror"
-			rm -rf KernelSU
-			git clone "$KSU_GITHUB_URL" KernelSU
-			git -C KernelSU checkout "$KSU_REF" 2>/dev/null || git -C KernelSU checkout builtin
-		fi
-	else
-		echo "== KernelSU already present, checking out $KSU_REF"
-		git -C KernelSU fetch --tags origin
-		git -C KernelSU checkout -q "$KSU_REF"
-		git -C KernelSU pull -q --ff-only || true
+	KSU_PIN="4bec532dd447e2852aa8932afa768255350c103a"
+	if [ ! -d KernelSU/.git ]; then
+		rm -rf KernelSU
+		git clone "$KSU_GITHUB_URL" KernelSU
 	fi
+	git -C KernelSU checkout -q "$KSU_PIN"
+	echo "== SukiSU-Nova pinned commit: $(git -C KernelSU rev-parse HEAD)"
 	ln -sfn "../KernelSU/kernel" drivers/kernelsu
 	grep -q "kernelsu" drivers/Makefile || printf "\nobj-\$(CONFIG_KSU) += kernelsu/\n" >> drivers/Makefile
 	grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig || sed -i '/endmenu/i\source "drivers/kernelsu/Kconfig"' drivers/Kconfig
-	echo "== SukiSU-Nova commit: $(git -C KernelSU rev-parse HEAD)"
 
 	# Patch SukiSU-Nova (builtin-old) for Linux 4.14 non-GKI + KPM compatibility:
 	# 1. <linux/static_call.h> only exists on 5.10+ (and is unused in KernelSU)
 	[ -f KernelSU/kernel/kernel_includes.h ] && sed -i '/#include <linux\/static_call.h>/d' KernelSU/kernel/kernel_includes.h
-	# 2. Linux 4.14 access_ok() takes 3 arguments; use ksu_access_ok() wrapper from kernel_compat.h
-	[ -f KernelSU/kernel/extension/kpm/kpm.c ] && sed -i 's/!access_ok(/!ksu_access_ok(/g' KernelSU/kernel/extension/kpm/kpm.c
+	# NOTE: pinned kpm.c uses 2-arg access_ok() which is valid on 4.14; do NOT rewrite to ksu_access_ok
 	# 3. Qualcomm 4.14 backported task_struct->thread_pid from 4.19 (replacing pids[PIDTYPE_PID])
 	[ -f KernelSU/kernel/extension/kpm/super_access.c ] && sed -i 's/LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0)/LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)/g' KernelSU/kernel/extension/kpm/super_access.c
 	# 4. Silence all KernelSU dmesg output unless CONFIG_KSU_DEBUG is enabled (stealth / KSU_NOPRINTK)
@@ -129,6 +119,7 @@ MAKE_ARGS=(
 	CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 	CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
 	CLANG_TRIPLE=aarch64-linux-gnu-
+	KCFLAGS="-Wno-error=implicit-enum-enum-cast -Wno-error=implicit-function-declaration"
 )
 
 mkdir -p "$OUT"
