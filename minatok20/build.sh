@@ -59,7 +59,9 @@ if [ "$KSU" = "true" ]; then
 	# Patch SukiSU-Nova (builtin-old) for Linux 4.14 non-GKI + KPM compatibility:
 	# 1. <linux/static_call.h> only exists on 5.10+ (and is unused in KernelSU)
 	[ -f KernelSU/kernel/kernel_includes.h ] && sed -i '/#include <linux\/static_call.h>/d' KernelSU/kernel/kernel_includes.h
-	# NOTE: pinned kpm.c uses 2-arg access_ok() which is valid on 4.14; do NOT rewrite to ksu_access_ok
+	# 2. Linux 4.14 access_ok() takes 3 args (type, addr, size); kpm.c uses the 2-arg form.
+	#    ksu_access_ok() in kernel_compat.h maps to the 3-arg form on <5.x (VERIFY_READ is defined).
+	[ -f KernelSU/kernel/extension/kpm/kpm.c ] && sed -i 's/!access_ok(/!ksu_access_ok(/g' KernelSU/kernel/extension/kpm/kpm.c
 	# 3. Qualcomm 4.14 backported task_struct->thread_pid from 4.19 (replacing pids[PIDTYPE_PID])
 	[ -f KernelSU/kernel/extension/kpm/super_access.c ] && sed -i 's/LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0)/LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)/g' KernelSU/kernel/extension/kpm/super_access.c
 	# 4. Silence all KernelSU dmesg output unless CONFIG_KSU_DEBUG is enabled (stealth / KSU_NOPRINTK)
