@@ -180,6 +180,13 @@ done
 if grep -q '^CONFIG_ZRAM_WRITEBACK=y' "$OUT/.config"; then
 	echo "CONFIG_ZRAM_WRITEBACK must stay disabled"; exit 1
 fi
+# The AnyKernel3 package ships no .ko files (do.modules=0), so the kernel must
+# not build anything as a module.
+if grep -q '=m$' "$OUT/.config"; then
+	echo "ERROR: kernel config still has modules (=m); make them built-in or disable:"
+	grep '=m$' "$OUT/.config"
+	exit 1
+fi
 
 make "${MAKE_ARGS[@]}" -j"$JOBS"
 
