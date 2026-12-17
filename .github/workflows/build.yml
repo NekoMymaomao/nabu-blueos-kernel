@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ksu_ref:
-        description: "SukiSU-Nova branch / tag / commit (default: builtin = builtin-old style, for 4.14 KPM + SUSFS v2.4)"
+        description: "SukiSU-Nova branch / tag / commit (default: builtin = pinned 4bec532d, matches in-tree SUSFS v2.4 API)"
         required: true
         default: "builtin"
       susfs:

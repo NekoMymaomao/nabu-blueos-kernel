@@ -45,13 +45,18 @@ if [ "$KSU" = "true" ]; then
 	# Pin to the exact GitHub commit whose SUSFS API matches in-tree susfs.c v2.4.0.
 	# (Forgejo "builtin" = 5803ed42 uses the OLD susfs API -> build breaks.)
 	KSU_GITHUB_URL="https://github.com/SukiSU-Nova/SukiSU-Nova.git"
+	# Default ("builtin" or empty) maps to the pinned GitHub commit whose SUSFS API
+	# matches in-tree susfs.c v2.4.0; any explicit ref is checked out as given.
 	KSU_PIN="4bec532dd447e2852aa8932afa768255350c103a"
+	if [ -z "${KSU_REF:-}" ] || [ "$KSU_REF" = "builtin" ]; then
+		KSU_REF="$KSU_PIN"
+	fi
 	if [ ! -d KernelSU/.git ]; then
 		rm -rf KernelSU
 		git clone "$KSU_GITHUB_URL" KernelSU
 	fi
-	git -C KernelSU checkout -q "$KSU_PIN"
-	echo "== SukiSU-Nova pinned commit: $(git -C KernelSU rev-parse HEAD)"
+	git -C KernelSU checkout -q "$KSU_REF"
+	echo "== SukiSU-Nova ref: $KSU_REF @ $(git -C KernelSU rev-parse HEAD)"
 	ln -sfn "../KernelSU/kernel" drivers/kernelsu
 	grep -q "kernelsu" drivers/Makefile || printf "\nobj-\$(CONFIG_KSU) += kernelsu/\n" >> drivers/Makefile
 	grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig || sed -i '/endmenu/i\source "drivers/kernelsu/Kconfig"' drivers/Kconfig

@@ -1,6 +1,6 @@
 ### AnyKernel3 Ramdisk Mod Script
 ## osm0sis @ xda-developers
-## minatok20 for Xiaomi Mi 9T / Redmi K20 (davinci), LineageOS 23.2
+## minatok20 for Xiaomi Pad 5 (nabu), BlueOS / LineageOS 24.0
 
 ### AnyKernel setup
 # global properties
