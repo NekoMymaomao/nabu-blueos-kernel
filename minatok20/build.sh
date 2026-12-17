@@ -32,6 +32,13 @@ export PATH="$CLANG_DIR/bin:$PATH"
 export KBUILD_BUILD_USER="nabu-ksu"
 export KBUILD_BUILD_HOST="github-actions"
 
+# Overlay DTBs use top-level &label nodes, which the in-tree dtc 1.4.4 cannot
+# parse (LineageOS builds with the host dtc via DTC_EXT). Prefer a system dtc.
+if [ -z "${DTC_EXT:-}" ] && command -v dtc >/dev/null 2>&1; then
+	DTC_EXT="$(command -v dtc)"
+fi
+echo "== DTC_EXT=${DTC_EXT:-<in-tree>} $( [ -n "${DTC_EXT:-}" ] && dtc --version | head -n1 )"
+
 echo "== clang: $(clang --version | head -n1)"
 echo "== KSU=$KSU KSU_REF=$KSU_REF SUSFS=$SUSFS JOBS=$JOBS CCACHE=$USE_CCACHE"
 
@@ -128,6 +135,8 @@ MAKE_ARGS=(
 	CLANG_TRIPLE=aarch64-linux-gnu-
 	KCFLAGS="-Wno-error=implicit-enum-enum-cast -Wno-error=implicit-function-declaration"
 )
+
+[ -n "${DTC_EXT:-}" ] && MAKE_ARGS+=(DTC_EXT="$DTC_EXT")
 
 mkdir -p "$OUT"
 DEFCONFIGS="vendor/sm8150-perf_defconfig vendor/xiaomi/sm8150-common.config vendor/xiaomi/nabu.config vendor/minatok20.config vendor/minatok20_stage2.config vendor/minatok20_stage3.config"

@@ -53,7 +53,7 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
             git curl make bc bison flex libssl-dev libelf-dev python3 cpio kmod \
-            zip unzip ccache lz4 xz-utils perl rsync \
+            zip unzip ccache lz4 xz-utils perl rsync device-tree-compiler \
             binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
 
       - name: Restore clang
