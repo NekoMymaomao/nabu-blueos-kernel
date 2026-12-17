@@ -1,6 +1,5 @@
 /*
  * Copyright (c) 2009-2020, The Linux Foundation. All rights reserved.
- * Copyright (C) 2021 XiaoMi, Inc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -72,13 +71,14 @@ enum {
 	HW_PLATFORM_HDK = 31,
 	HW_PLATFORM_IOT = 32,
 	HW_PLATFORM_IDP = 34,
-	HW_PLATFORM_F3A = 35,
-	HW_PLATFORM_F10 = 39,
-	HW_PLATFORM_F4 = 42,
-	HW_PLATFORM_G7B = 43,
-	HW_PLATFORM_F4L = 44,
-	HW_PLATFORM_K9A = 45,
-	HW_PLATFORM_K6 = 46,
+#ifdef CONFIG_MACH_XIAOMI_SM8150
+	HW_PLATFORM_F1  = 37,
+	HW_PLATFORM_E5G = 39,
+	HW_PLATFORM_F11 = 40,
+	HW_PLATFORM_F1X = 43,
+	HW_PLATFORM_J20S = 47,
+	HW_PLATFORM_K82 = 48,
+#endif  
 	HW_PLATFORM_INVALID
 };
 
@@ -103,14 +103,16 @@ const char *hw_platform[] = {
 	[HW_PLATFORM_TTP] = "TTP",
 	[HW_PLATFORM_HDK] = "HDK",
 	[HW_PLATFORM_IOT] = "IOT",
-	[HW_PLATFORM_IDP] = "IDP",
-	[HW_PLATFORM_F3A] = "AQUILA",
-	[HW_PLATFORM_F10] = "DAVINCI",
-	[HW_PLATFORM_F4]  = "TUCANA",
-	[HW_PLATFORM_G7B] = "PHOENIX",
-	[HW_PLATFORM_F4L] = "TOCO",
-	[HW_PLATFORM_K9A] = "COURBET",
-	[HW_PLATFORM_K6] = "SWEET"
+	[HW_PLATFORM_IDP] = "IDP"
+#ifdef CONFIG_MACH_XIAOMI_SM8150
+	,
+	[HW_PLATFORM_F1]  = "CEPHEUS",
+	[HW_PLATFORM_E5G] = "ANDROMEDA",
+	[HW_PLATFORM_F11] = "RAPHAEL",
+	[HW_PLATFORM_F1X] = "CRUX",
+	[HW_PLATFORM_J20S] = "VAYU",
+	[HW_PLATFORM_K82] = "NABU",
+#endif
 };
 
 enum {
@@ -1830,6 +1832,7 @@ static void socinfo_select_format(void)
 	}
 }
 
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 const char *product_name_get(void)
 {
 	char *product_name = NULL;
@@ -1860,20 +1863,18 @@ EXPORT_SYMBOL(get_hw_country_version);
 uint32_t get_hw_version_platform(void)
 {
 	uint32_t hw_type = socinfo_get_platform_type();
-	if (hw_type == HW_PLATFORM_F3A)
-		return HARDWARE_PLATFORM_AQUILA;
-	else if (hw_type == HW_PLATFORM_F10)
-		return HARDWARE_PLATFORM_DAVINCI;
-	else if (hw_type == HW_PLATFORM_F4)
-		return HARDWARE_PLATFORM_TUCANA;
-	else if (hw_type == HW_PLATFORM_G7B)
-		return HARDWARE_PLATFORM_PHOENIX;
-	else if (hw_type == HW_PLATFORM_F4L)
-		return HARDWARE_PLATFORM_TOCO;
-	else if (hw_type == HW_PLATFORM_K9A)
-		return HARDWARE_PLATFORM_COURBET;
-	else if (hw_type == HW_PLATFORM_K6)
-		return HARDWARE_PLATFORM_SWEET;
+	if (hw_type == HW_PLATFORM_F1)
+		return HARDWARE_PLATFORM_CEPHEUS;
+	else if (hw_type == HW_PLATFORM_E5G)
+		return HARDWARE_PLATFORM_ANDROMEDA;
+	else if (hw_type == HW_PLATFORM_F11)
+		return HARDWARE_PLATFORM_RAPHAEL;
+	else if (hw_type == HW_PLATFORM_F1X)
+		return HARDWARE_PLATFORM_CRUX;
+	else if (hw_type == HW_PLATFORM_J20S)
+		return HARDWARE_PLATFORM_VAYU;
+	else if (hw_type == HW_PLATFORM_K82)
+		return HARDWARE_PLATFORM_NABU;
 	else
 		return HARDWARE_PLATFORM_UNKNOWN;
 }
@@ -1899,24 +1900,7 @@ uint32_t get_hw_version_build(void)
 	return (version & HW_BUILD_VERSION_MASK) >> HW_BUILD_VERSION_SHIFT;
 }
 EXPORT_SYMBOL(get_hw_version_build);
-
-static char hwversion[6];
-static int __init parse_hwversion(char *str)
-{
-	strncpy(hwversion, str, sizeof(hwversion));
-	pr_info("socinfo: hwversion:%s,strlen-is: %d\n", hwversion,strlen(hwversion));
-	return 0;
-}
-__setup("androidboot.hwversion=", parse_hwversion);
-
-int get_platform_hwversion(char *buf, int len)
-{
-	pr_info("socinfo: hwversion:%s\n", hwversion);
-	strncpy(buf, hwversion, len);
-	pr_info("socinfo: buf:%s\n", buf);
-	return 0;
-}
-EXPORT_SYMBOL(get_platform_hwversion);
+#endif
 
 int __init socinfo_init(void)
 {

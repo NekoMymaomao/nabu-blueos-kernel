@@ -37,8 +37,10 @@ config INITRAMFS_IGNORE_SKIP_FLAG
 	default n
 	help
 	  Ignore skip_initramfs cmdline flag.
+
 	  This should only be used if you have no control over cmdline
 	  passed by your bootloader yet you can't use CMDLINE_FORCE.
+
 	  If unsure say N.
 
 config INITRAMFS_ROOT_UID

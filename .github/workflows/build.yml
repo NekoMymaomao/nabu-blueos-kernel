@@ -112,7 +112,11 @@ jobs:
           AK3_SHA=$(git -C ak3 rev-parse --short HEAD)
           rm -rf ak3/.git ak3/.github ak3/modules ak3/patch ak3/ramdisk ak3/README.md
           cp minatok20/anykernel.sh ak3/anykernel.sh
-          cp out/arch/arm64/boot/Image.gz ak3/
+          if [ -f out/arch/arm64/boot/Image.gz ]; then
+            cp out/arch/arm64/boot/Image.gz ak3/
+          else
+            cp out/arch/arm64/boot/Image ak3/
+          fi
           cp out/minatok20/dtb ak3/dtb
           cp out/minatok20/dtbo.img ak3/dtbo.img
 

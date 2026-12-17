@@ -37,6 +37,11 @@
 
 #define DSI_MODE_MAX 5
 
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
+#define BUF_LEN_MAX    256
+#define MAX_READ_LOCKDOWN_COUNT 200
+#endif
+
 enum dsi_panel_rotation {
 	DSI_PANEL_ROTATE_NONE = 0,
 	DSI_PANEL_ROTATE_HV_FLIP,
@@ -51,11 +56,6 @@ enum dsi_backlight_type {
 	DSI_BACKLIGHT_EXTERNAL,
 	DSI_BACKLIGHT_UNKNOWN,
 	DSI_BACKLIGHT_MAX,
-};
-
-enum dsi_doze_mode_type {
-	DSI_DOZE_LPM = 0,
-	DSI_DOZE_HBM,
 };
 
 enum bl_update_flag {
@@ -123,18 +123,10 @@ struct dsi_backlight_config {
 	u32 bl_level;
 	u32 bl_scale;
 	u32 bl_scale_ad;
-	u32 bl_doze_lpm;
-	u32 bl_doze_hbm;
 	bool bl_inverted_dbv;
 
 	int en_gpio;
-
-	bool dcs_type_ss_ea;
-	bool dcs_type_ss_eb;
-	bool xiaomi_f4_36_flag;
-	bool xiaomi_f4_41_flag;
-	bool bl_remap_flag;
-
+	bool dcs_type_ss;
 	/* PWM params */
 	struct pwm_device *pwm_bl;
 	bool pwm_enabled;
@@ -180,6 +172,11 @@ struct drm_panel_esd_config {
 	u8 *return_buf;
 	u8 *status_buf;
 	u32 groups;
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
+	int esd_err_irq_gpio;
+	int esd_err_irq;
+	int esd_err_irq_flags;
+#endif
 };
 
 #define BRIGHTNESS_ALPHA_PAIR_LEN 2
@@ -188,13 +185,20 @@ struct brightness_alpha_pair {
 	u32 alpha;
 };
 
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
+struct lockdowninfo_cfg {
+	u8 lockdowninfo[16];
+	bool lockdowninfo_read_done;
+};
+
 struct dsi_read_config {
 	bool enabled;
 	struct dsi_panel_cmd_set read_cmd;
 	u32 cmds_rlen;
 	u32 valid_bits;
-	u8 rbuf[64];
+	u8 rbuf[BUF_LEN_MAX];
 };
+#endif
 
 struct dsi_panel {
 	const char *name;
@@ -230,10 +234,6 @@ struct dsi_panel {
 
 	struct dsi_parser_utils utils;
 
-#ifdef CONFIG_TOUCHSCREEN_TDDI_DBCLK
-	bool is_tddi_flag;
-#endif
-
 	bool lp11_init;
 	bool ulps_feature_enabled;
 	bool ulps_suspend_enabled;
@@ -251,13 +251,21 @@ struct dsi_panel {
 	int power_mode;
 	enum dsi_panel_physical_type panel_type;
 
-	bool doze_enabled;
-	enum dsi_doze_mode_type doze_mode;
-
-	int hbm_mode;
-
 	struct brightness_alpha_pair *fod_dim_lut;
 	u32 fod_dim_lut_count;
+
+	bool cphy_esd_check;
+	struct delayed_work esd_work;
+
+	bool sync_pen_fps;
+
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
+	bool is_tddi_flag;
+	bool tddi_doubleclick_flag;
+	bool panel_dead_flag;
+
+	struct lockdowninfo_cfg lockdowninfo_read;
+#endif
 };
 
 static inline bool dsi_panel_ulps_feature_enabled(struct dsi_panel *panel)
@@ -320,11 +328,6 @@ int dsi_panel_get_phy_props(struct dsi_panel *panel,
 int dsi_panel_get_dfps_caps(struct dsi_panel *panel,
 			    struct dsi_dfps_capabilities *dfps_caps);
 
-#ifdef CONFIG_MACH_XIAOMI_SWEET
-void dsi_panel_gamma_mode_change(struct dsi_panel *panel,
-                        struct dsi_display_mode *adj_mode);
-#endif
-
 int dsi_panel_pre_prepare(struct dsi_panel *panel);
 
 int dsi_panel_set_lp1(struct dsi_panel *panel);
@@ -383,14 +386,27 @@ int dsi_panel_parse_esd_reg_read_configs(struct dsi_panel *panel);
 
 void dsi_panel_ext_bridge_put(struct dsi_panel *panel);
 
-int dsi_panel_set_doze_status(struct dsi_panel *panel, bool status);
-
-int dsi_panel_set_doze_mode(struct dsi_panel *panel, enum dsi_doze_mode_type mode);
-
 int dsi_panel_set_fod_hbm(struct dsi_panel *panel, bool status);
 
 u32 dsi_panel_get_fod_dim_alpha(struct dsi_panel *panel);
 
-int dsi_panel_apply_hbm_mode(struct dsi_panel *panel);
+int dsi_panel_set_esd_check(struct dsi_panel *panel);
+
+int dsi_panel_sync_pen_fps(struct dsi_panel *panel,
+				struct dsi_display_mode *adj_mode);
+
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
+int dsi_panel_esd_irq_ctrl(struct dsi_panel *panel, bool enable);
+
+ssize_t dsi_panel_lockdown_info_read(unsigned char *plockdowninfo);
+
+int dsi_panel_write_cmd_set(struct dsi_panel *panel, struct dsi_panel_cmd_set *cmd_sets);
+
+int dsi_panel_read_cmd_set(struct dsi_panel *panel, struct dsi_read_config *read_config);
+
+void dsi_panel_doubleclick_enable(bool on);
+
+int dsi_panel_lockdowninfo_param_read(struct dsi_panel *panel);
+#endif
 
 #endif /* _DSI_PANEL_H_ */

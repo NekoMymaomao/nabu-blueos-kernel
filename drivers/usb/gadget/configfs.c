@@ -5,10 +5,12 @@
 #include <linux/nls.h>
 #include <linux/usb/composite.h>
 #include <linux/usb/gadget_configfs.h>
+#ifdef CONFIG_MACH_XIAOMI_SM8150
+#include <linux/power_supply.h>
+#endif
 #include "configfs.h"
 #include "u_f.h"
 #include "u_os_desc.h"
-#include <linux/power_supply.h>
 
 #ifdef CONFIG_USB_CONFIGFS_UEVENT
 #include <linux/platform_device.h>
@@ -91,7 +93,6 @@ struct gadget_info {
 	struct usb_composite_dev cdev;
 	bool use_os_desc;
 	bool unbinding;
-	bool isMSOS;
 	char b_vendor_code;
 	char qw_sign[OS_STRING_QW_SIGN_LEN];
 	spinlock_t spinlock;
@@ -149,7 +150,6 @@ struct gadget_config_name {
 };
 
 #define USB_MAX_STRING_WITH_NULL_LEN	(USB_MAX_STRING_LEN+1)
-#define MSOS_VENDOR_TYPE 0x01
 
 static int usb_string_copy(const char *s, char **s_copy)
 {
@@ -1438,6 +1438,7 @@ err_comp_cleanup:
 	return ret;
 }
 
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 static int smblib_canncel_recheck(void)
 {
 	union power_supply_propval pval = {0};
@@ -1458,6 +1459,7 @@ static int smblib_canncel_recheck(void)
 
 	return rc;
 }
+#endif
 
 #ifdef CONFIG_USB_CONFIGFS_UEVENT
 static void android_work(struct work_struct *data)
@@ -1496,7 +1498,9 @@ static void android_work(struct work_struct *data)
 		kobject_uevent_env(&gi->dev->kobj,
 					KOBJ_CHANGE, configured);
 		pr_info("%s: sent uevent %s\n", __func__, configured[0]);
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 		smblib_canncel_recheck();
+#endif
 		uevent_sent = true;
 	}
 
@@ -1505,8 +1509,6 @@ static void android_work(struct work_struct *data)
 					KOBJ_CHANGE, disconnected);
 		pr_info("%s: sent uevent %s\n", __func__, disconnected[0]);
 		uevent_sent = true;
-		gi->isMSOS = false;
-		cdev->isMSOS = false;
 	}
 
 	if (!uevent_sent) {
@@ -1646,13 +1648,6 @@ static int android_setup(struct usb_gadget *gadget,
 	int value = -EOPNOTSUPP;
 	struct usb_function_instance *fi;
 
-	if ((c->bRequestType & USB_TYPE_MASK) == USB_TYPE_VENDOR) {
-		if ((c->bRequest == MSOS_VENDOR_TYPE) &&
-			(c->bRequestType & USB_DIR_IN) && le16_to_cpu(c->wIndex == 4)) {
-			gi->isMSOS = true;
-			cdev->isMSOS = true;
-		}
-	}
 	spin_lock_irqsave(&cdev->lock, flags);
 	if (!gi->connected) {
 		gi->connected = 1;
@@ -1779,27 +1774,10 @@ out:
 	return sprintf(buf, "%s\n", state);
 }
 
-static ssize_t isMSOS_show(struct device *pdev, struct device_attribute *attr,
-		char *buf)
-{
-	struct gadget_info *dev = dev_get_drvdata(pdev);
-	int len = sizeof(buf);
-	bool isMSOS = false;
-
-	if (!dev)
-		goto out;
-
-	isMSOS = dev->isMSOS;
-out:
-	return snprintf(buf, len, "%d\n", isMSOS);
-}
-
 static DEVICE_ATTR(state, S_IRUGO, state_show, NULL);
-static DEVICE_ATTR(isMSOS, S_IRUGO, isMSOS_show, NULL);
 
 static struct device_attribute *android_usb_attributes[] = {
 	&dev_attr_state,
-	&dev_attr_isMSOS,
 	NULL
 };
 

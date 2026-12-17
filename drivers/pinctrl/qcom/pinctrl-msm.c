@@ -1,7 +1,6 @@
 /*
  * Copyright (c) 2013, Sony Mobile Communications AB.
  * Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (C) 2021 XiaoMi, Inc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -41,7 +40,9 @@
 #include "../pinconf.h"
 #include "pinctrl-msm.h"
 #include "../pinctrl-utils.h"
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 #include <soc/qcom/socinfo.h>
+#endif
 #include <linux/suspend.h>
 #ifdef CONFIG_HIBERNATION
 #include <linux/notifier.h>
@@ -302,25 +303,6 @@ static int msm_config_group_get(struct pinctrl_dev *pctldev,
 	void __iomem *base;
 	int ret;
 	u32 val;
-	uint32_t hw_type = get_hw_version_platform();
-
-	if (HARDWARE_PLATFORM_COURBET == hw_type
-			|| HARDWARE_PLATFORM_DAVINCI  == hw_type
-			|| HARDWARE_PLATFORM_SWEET == hw_type
-			|| HARDWARE_PLATFORM_TOCO == hw_type
-			|| HARDWARE_PLATFORM_TUCANA == hw_type) {
-		/* gpio 0~3 is FP spi, gpio 59~62 is NFC spi */
-		if (group < 4 || (group > 58 && group < 63))
-			return 0;
-	} else if (HARDWARE_PLATFORM_PHOENIX == hw_type) {
-		/* gpio 0~3 is NFC spi, gpio 59~62 is FP spi */
-		if (group < 4 || (group > 58 && group < 63))
-			return 0;
-	} else {
-		/* gpio 0~3 is FP spi, gpio 6~9 is NFC spi */
-		if (group < 4 || (group > 5 && group < 10))
-			return 0;
-	}
 
 	g = &pctrl->soc->groups[group];
 	base = reassign_pctrl_reg(pctrl->soc, group);
@@ -402,6 +384,12 @@ static int msm_config_group_set(struct pinctrl_dev *pctldev,
 	int ret;
 	u32 val;
 	int i;
+
+#ifdef CONFIG_MACH_XIAOMI_SM8150
+	/* gpio 0~3 is NFC spi, gpio 126~129 is FP spi */
+	if (group < 4 || (group > 125 && group < 130))
+		return 0;
+#endif
 
 	g = &pctrl->soc->groups[group];
 	base = reassign_pctrl_reg(pctrl->soc, group);
@@ -642,27 +630,21 @@ static void msm_gpio_dbg_show(struct seq_file *s, struct gpio_chip *chip)
 {
 	unsigned gpio = chip->base;
 	unsigned i;
-	uint32_t hw_type = get_hw_version_platform();
 
 	for (i = 0; i < chip->ngpio; i++, gpio++) {
-		if (HARDWARE_PLATFORM_COURBET == hw_type
-				|| HARDWARE_PLATFORM_DAVINCI == hw_type
-				|| HARDWARE_PLATFORM_SWEET == hw_type
-				|| HARDWARE_PLATFORM_TOCO == hw_type
-				|| HARDWARE_PLATFORM_TUCANA == hw_type) {
-			/* gpio 0~3 is FP spi, gpio 59~62 is NFC spi */
-			if (i < 4 || (i > 58 && i < 63))
-				continue;
-		} else if (HARDWARE_PLATFORM_PHOENIX == hw_type) {
-			/* gpio 0~3 is NFC spi, gpio 59~62 is FP spi */
-			if (i < 4 || (i > 58 && i < 63))
-				continue;
+#ifdef CONFIG_MACH_XIAOMI_SM8150
+		/* gpio 0~3 is NFC spi, gpio 126~129 is FP spi */
+		if (i < 4 || (i > 125 && i < 130))
+			continue;
 
-		} else {
-			/* gpio 0~3 is FP spi, gpio 6~9 is NFC spi */
-			if (i < 4 || (i > 5 && i < 10))
-				continue;
+		/*only for E5G*/
+		if (HARDWARE_PLATFORM_ANDROMEDA == get_hw_version_platform()){
+		  /*skip 5G related gpio: 5G IPC HS-UART, 5G RF HS-UART*/
+		  if ((i >= 4 && i <= 7) || (i >= 83 && i <= 86))
+			continue;
 		}
+#endif
+
 		msm_gpio_dbg_show_one(s, NULL, chip, i, gpio);
 		seq_puts(s, "\n");
 	}

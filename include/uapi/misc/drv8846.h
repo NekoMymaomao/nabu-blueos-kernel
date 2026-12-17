@@ -15,7 +15,7 @@
 #include <linux/types.h>
 #include <linux/ioctl.h>
 
-#define DRV8846_MISC_NAME		"drv8846_dev"
+#define DRV8846_MISC_NAME "drv8846_dev"
 
 #define UP 1
 #define DOWN 0
@@ -28,7 +28,7 @@ enum running_state {
 	SPEEDUP,
 	FULLSTEAM,
 	SLOWDOWN,
-	UNIFORMSPEED
+	UNIFORMSPEED,
 };
 
 struct op_parameter {
@@ -40,9 +40,9 @@ struct op_parameter {
 /* ioctl numbers */
 #define MOTOR_MAGIC 0xD3
 /* AFU devices */
-#define MOTOR_IOC_SET_AUTORUN		_IOW(MOTOR_MAGIC, 0x01, uint8_t)
-#define MOTOR_IOC_SET_MANUALRUN		_IOW(MOTOR_MAGIC, 0x02, struct op_parameter)
-#define MOTOR_IOC_GET_REMAIN_TIME	_IOR(MOTOR_MAGIC, 0x10, long)
-#define MOTOR_IOC_GET_STATE			_IOR(MOTOR_MAGIC, 0x11, enum running_state)
+#define MOTOR_IOC_SET_AUTORUN _IOW(MOTOR_MAGIC, 0x01, uint8_t)
+#define MOTOR_IOC_SET_MANUALRUN _IOW(MOTOR_MAGIC, 0x02, struct op_parameter)
+#define MOTOR_IOC_GET_REMAIN_TIME _IOR(MOTOR_MAGIC, 0x10, long)
+#define MOTOR_IOC_GET_STATE _IOR(MOTOR_MAGIC, 0x11, enum running_state)
 
 #endif /* _UAPI_MISC_DRV8846_H */

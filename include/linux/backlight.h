@@ -3,7 +3,6 @@
  * Backlight Lowlevel Control Abstraction
  *
  * Copyright (C) 2003,2004 Hewlett-Packard Company
- * Copyright (C) 2020 XiaoMi, Inc.
  *
  */
 
@@ -46,13 +45,17 @@ enum backlight_type {
 enum backlight_notification {
 	BACKLIGHT_REGISTERED,
 	BACKLIGHT_UNREGISTERED,
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 	BACKLIGHT_UPDATED,
+#endif
 };
 
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 enum backlight_brightness {
 	BACKLIGHT_OFF,
 	BACKLIGHT_ON,
 };
+#endif
 
 struct backlight_device;
 struct fb_info;

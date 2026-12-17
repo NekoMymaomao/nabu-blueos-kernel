@@ -1,5 +1,4 @@
 /* Copyright (c) 2012-2020, The Linux Foundation. All rights reserved.
- * Copyright (C) 2021 XiaoMi, Inc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -5063,14 +5062,17 @@ static int msm_dai_q6_mi2s_hw_params(struct snd_pcm_substream *substream,
 	struct afe_param_id_i2s_cfg *i2s = &dai_data->port_config.i2s;
 #ifdef CONFIG_SND_SOC_TFA9874_FOR_DAVI
 	u16 port_id = 0;
+#endif
 
+#ifdef CONFIG_SND_SOC_TFA9874_FOR_DAVI
 	if (msm_mi2s_get_port_id(dai->id, substream->stream,
-				&port_id) != 0) {
+				 &port_id) != 0) {
 		dev_err(dai->dev, "%s: Invalid Port ID 0x%x\n",
 				__func__, port_id);
 		return -EINVAL;
 	}
 #endif
+
 	dai_data->channels = params_channels(params);
 	switch (dai_data->channels) {
 	case 15:
@@ -5258,7 +5260,7 @@ static int msm_dai_q6_mi2s_hw_params(struct snd_pcm_substream *substream,
 	    mi2s_dai_data->tx_dai.mi2s_dai_data.hwfree_status))) {
 #ifdef CONFIG_SND_SOC_TFA9874_FOR_DAVI
 		if (AFE_PORT_ID_TFADSP_RX == port_id ||
-			AFE_PORT_ID_TFADSP_TX == port_id) {
+		    AFE_PORT_ID_TFADSP_TX == port_id) {
 			dev_dbg(dai->dev, "%s, port_id = 0x%x\n", __func__, port_id);
 		} else
 #endif
@@ -8328,7 +8330,11 @@ static int msm_dai_q6_tdm_prepare(struct snd_pcm_substream *substream,
 			 * if only one port, don't do group enable as there
 			 * is no group need for only one port
 			 */
+#ifdef CONFIG_MACH_XIAOMI_NABU
+			if (dai_data->num_group_ports >= 1) {
+#else
 			if (dai_data->num_group_ports > 1) {
+#endif
 				rc = afe_port_group_enable(group_id,
 					&dai_data->group_cfg, true);
 				if (rc < 0) {

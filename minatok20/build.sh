@@ -130,7 +130,7 @@ MAKE_ARGS=(
 )
 
 mkdir -p "$OUT"
-DEFCONFIGS="vendor/sm8150-perf_defconfig vendor/xiaomi/nabu.config vendor/minatok20.config vendor/minatok20_stage2.config vendor/minatok20_stage3.config"
+DEFCONFIGS="vendor/sm8150-perf_defconfig vendor/xiaomi/sm8150-common.config vendor/xiaomi/nabu.config vendor/minatok20.config vendor/minatok20_stage2.config vendor/minatok20_stage3.config"
 # The SUSFS feature flags live in a fragment so the exact feature set is
 # pinned (and sus_kstat/sus_map/open_redirect/sus_mount stay off on 4.14).
 if [ "$KSU" = "true" ] && [ "$SUSFS" = "true" ]; then
@@ -174,5 +174,7 @@ fi
 
 make "${MAKE_ARGS[@]}" -j"$JOBS"
 
-ls -l "$OUT/arch/arm64/boot/Image.gz"
+KERNEL_IMG="$OUT/arch/arm64/boot/Image"
+[ -f "$KERNEL_IMG.gz" ] && KERNEL_IMG="$KERNEL_IMG.gz"
+ls -l "$KERNEL_IMG"
 echo "== Kernel release: $(cat "$OUT/include/config/kernel.release")"

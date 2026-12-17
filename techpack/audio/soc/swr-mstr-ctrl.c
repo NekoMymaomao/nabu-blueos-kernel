@@ -1,5 +1,4 @@
 /* Copyright (c) 2015-2019, The Linux Foundation. All rights reserved.
- * Copyright (C) 2021 XiaoMi, Inc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -1919,6 +1918,7 @@ static int swrm_probe(struct platform_device *pdev)
 		goto err_pdata_fail;
 	}
 
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
 	/* Make inband tx interrupts as wakeup capable for slave irq */
 	swrm->swr_tx_wakeup_capable = false;
 	if (of_property_read_bool(swrm->dev->of_node,
@@ -1928,6 +1928,7 @@ static int swrm_probe(struct platform_device *pdev)
 	} else
 		dev_dbg(swrm->dev, "%s: swrm tx wakeup capable not defined",
 			__func__);
+#endif
 
 	for (i = 0; i < map_length; i++) {
 		port_num = temp[3 * i];
@@ -2070,9 +2071,12 @@ static int swrm_probe(struct platform_device *pdev)
 				   &swrm_debug_ops);
 	}
 
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
 	/* Make inband tx interrupts as wakeup capable for slave irq */
 	if (swrm->master_id == MASTER_ID_TX)
 		irq_set_irq_wake(swrm->irq, 1);
+#endif
+
 	ret = device_init_wakeup(swrm->dev, true);
 	if (ret) {
 		dev_err(swrm->dev, "Device wakeup init failed: %d\n", ret);

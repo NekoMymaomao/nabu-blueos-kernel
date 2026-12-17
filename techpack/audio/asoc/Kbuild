@@ -169,7 +169,7 @@ ifdef CONFIG_QTI_PP
 	PLATFORM_OBJS += msm-qti-pp-config.o
 endif
 
-LINUX_INC +=	-Iinclude/linux
+LINUX_INC +=	-I$(srctree)/include/linux
 
 INCS +=		$(COMMON_INC) \
 		$(UAPI_INC)
@@ -185,6 +185,14 @@ CDEFINES +=	-DANI_LITTLE_BYTE_ENDIAN \
 		-Wall\
 		-Werror\
 		-D__linux__
+
+ifeq (y, $(filter y,$(CONFIG_MACH_XIAOMI_CEPHEUS)))
+	CDEFINES += -DCONFIG_SND_SOC_CS35L41_FOR_CEPH
+endif
+
+ifeq (y, $(filter y,$(CONFIG_MACH_XIAOMI_RAPHAEL)))
+	CDEFINES += -DCONFIG_SND_SOC_TFA9874_FOR_DAVI
+endif
 
 KBUILD_CPPFLAGS += $(CDEFINES)
 
