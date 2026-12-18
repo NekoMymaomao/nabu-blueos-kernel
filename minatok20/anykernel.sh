@@ -32,9 +32,23 @@ PATCH_VBMETA_FLAG=auto;
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh;
 
-# boot install: replace kernel (Image.gz) and dtb only, keep the stock ramdisk untouched
+# boot install: replace kernel (Image) only, keep the stock ramdisk untouched
 split_boot;
 flash_boot;
+
+## vendor_boot install
+# inject our dtb into vendor_boot: touch and other board nodes live in the DTB,
+# without it the device boots with no touch
+BLOCK=vendor_boot;
+IS_SLOT_DEVICE=0;
+RAMDISK_COMPRESSION=auto;
+PATCH_VBMETA_FLAG=auto;
+
+reset_ak;
+
+split_boot;
+flash_boot;
+## end vendor_boot install
 
 # dtbo (built from the same kernel source)
 flash_generic dtbo;
