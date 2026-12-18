@@ -21,25 +21,25 @@ mkdir -p "$DEST"
 #  - dtb  (appended to boot): the 4 base sm8150-xiaomi dtbs
 #  - dtbo (dtbo.img): the xiaomi sm8150 overlays (nabu included)
 DTBS=(
-	"$DTS/sm8150-v2-xiaomi.dtb"
-	"$DTS/sm8150-xiaomi.dtb"
-	"$DTS/sm8150p-v2-xiaomi.dtb"
-	"$DTS/sm8150p-xiaomi.dtb"
+	"$DTS/qcom/sm8150-v2-xiaomi.dtb"
+	"$DTS/qcom/sm8150-xiaomi.dtb"
+	"$DTS/qcom/sm8150p-v2-xiaomi.dtb"
+	"$DTS/qcom/sm8150p-xiaomi.dtb"
 )
 DTBOS=(
-	"$DTS/andromeda-sm8150-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p1-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p1_1-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p2-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p2_1-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p2_2-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p2_21-overlay.dtbo"
-	"$DTS/andromeda-sm8150-p2_22-overlay.dtbo"
-	"$DTS/cepheus-sm8150-overlay.dtbo"
-	"$DTS/crux-sm8150-overlay.dtbo"
-	"$DTS/nabu-sm8150-overlay.dtbo"
-	"$DTS/raphael-sm8150-overlay.dtbo"
-	"$DTS/vayu-sm8150-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p1-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p1_1-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p2-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p2_1-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p2_2-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p2_21-overlay.dtbo"
+	"$DTS/qcom/andromeda-sm8150-p2_22-overlay.dtbo"
+	"$DTS/qcom/cepheus-sm8150-overlay.dtbo"
+	"$DTS/qcom/crux-sm8150-overlay.dtbo"
+	"$DTS/qcom/nabu-sm8150-overlay.dtbo"
+	"$DTS/qcom/raphael-sm8150-overlay.dtbo"
+	"$DTS/qcom/vayu-sm8150-overlay.dtbo"
 )
 for f in "${DTBS[@]}" "${DTBOS[@]}"; do
 	[ -f "$f" ] || { echo "missing expected dtb/dtbo: $f"; exit 1; }
