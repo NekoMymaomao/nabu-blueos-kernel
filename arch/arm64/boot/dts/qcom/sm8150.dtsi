@@ -580,6 +580,16 @@
 		#size-cells = <2>;
 		ranges;
 
+		/* nabu: ramoops pstore for panic logs (removed_regions shrunk to avoid overlap) */
+		ramoops@86400000 {
+			compatible = "ramoops";
+			reg = <0x0 0x86400000 0x0 0x100000>;
+			record-size = <0x20000>;
+			console-size = <0x20000>;
+			ftrace-size = <0x20000>;
+			pmsg-size = <0x20000>;
+		};
+
 		hyp_mem: hyp_mem {
 			no-map;
 			reg = <0x0 0x85700000 0x0 0x600000>;
@@ -597,7 +607,8 @@
 
 		removed_regions: removed_regions {
 			no-map;
-			reg = <0x0 0x86200000 0x0 0x5500000>;
+			/* nabu: start moved 0x86200000->0x86600000 to leave room for ramoops@86400000 */
+			reg = <0x0 0x86600000 0x0 0x5100000>;
 		};
 
 		pil_camera_mem: camera_region {
