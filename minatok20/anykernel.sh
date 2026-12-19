@@ -25,7 +25,7 @@ supported.vendorpatchlevels=
 ### AnyKernel install
 # boot shell variables
 BLOCK=boot;
-IS_SLOT_DEVICE=0;
+IS_SLOT_DEVICE=auto;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
 
@@ -40,7 +40,7 @@ flash_boot;
 # inject our dtb into vendor_boot: touch and other board nodes live in the DTB,
 # without it the device boots with no touch
 BLOCK=vendor_boot;
-IS_SLOT_DEVICE=0;
+IS_SLOT_DEVICE=auto;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
 
